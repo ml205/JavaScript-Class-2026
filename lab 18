@@ -1,0 +1,114 @@
+// lab: lab-18
+// title: Ajax
+// Copied from the lab page. Keep these header lines and the ===== markers.
+
+// ===== problem 1: simple =====
+// Who owns this to-do? (10 pts) — passed in browser
+function getUserId(todoId, callback) {
+    let xhr = new XMLHttpRequest();
+
+    xhr.open(
+        "GET",
+        "https://jsonplaceholder.typicode.com/todos/" + todoId
+    );
+
+    xhr.addEventListener("load", function () {
+        if (xhr.status >= 400) {
+            callback(null);
+        } else {
+            let data = JSON.parse(xhr.responseText);
+            callback(data.userId);
+        }
+    });
+
+    xhr.send();
+}
+// ===== end problem 1 =====
+
+// ===== problem 2: moderate =====
+// Several requests, results in order (10 pts) — passed in browser
+function getTitles(ids, callback) {
+    if (ids.length === 0) {
+        callback([]);
+        return;
+    }
+
+    let titles = [];
+    let finished = 0;
+
+    for (let i = 0; i < ids.length; i++) {
+        let xhr = new XMLHttpRequest();
+
+        xhr.open(
+            "GET",
+            "https://jsonplaceholder.typicode.com/todos/" + ids[i]
+        );
+
+        xhr.addEventListener("load", function () {
+            let data = JSON.parse(xhr.responseText);
+
+            titles[i] = data.title;
+
+            finished++;
+
+            if (finished === ids.length) {
+                callback(titles);
+            }
+        });
+
+        xhr.send();
+    }
+}
+// ===== end problem 2 =====
+
+// ===== problem 3: complex =====
+// The weather page, complete (10 pts)
+document.getElementById("getWeatherBtn").addEventListener("click", () => {
+    let lat = document.getElementById("lat").value;
+    let long = document.getElementById("long").value;
+    let timeout = Number(document.getElementById("timeout").value);
+
+    let curTemp = document.getElementById("curTemp");
+    let error = document.getElementById("error");
+
+    curTemp.textContent = "";
+    error.textContent = "";
+
+    let xhr = new XMLHttpRequest();
+
+    xhr.open(
+        "GET",
+        "https://api.open-meteo.com/v1/forecast?latitude=" +
+        lat +
+        "&longitude=" +
+        long +
+        "&hourly=temperature_2m"
+    );
+
+    if (timeout > 0) {
+        xhr.timeout = timeout;
+    }
+
+    xhr.addEventListener("load", function () {
+        if (xhr.status >= 400) {
+            error.textContent = "error: status = " + xhr.status;
+        } else {
+            let data = JSON.parse(xhr.responseText);
+            let temps = data.hourly.temperature_2m;
+
+            curTemp.textContent =
+                "Current temp is " + temps[temps.length - 1] + " C";
+        }
+    });
+
+    xhr.addEventListener("timeout", function () {
+        error.textContent = "timeout";
+    });
+
+    xhr.addEventListener("error", function () {
+        error.textContent = "error";
+    });
+
+    xhr.send();
+});
+// ===== end problem 3 =====
