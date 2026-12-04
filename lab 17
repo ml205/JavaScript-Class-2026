@@ -1,0 +1,124 @@
+// lab: lab-15
+// title: Events
+// Copied from the lab page. Keep these header lines and the ===== markers.
+
+// ===== problem 1: simple =====
+// Counter buttons (10 pts) — passed in browser
+let count = 0;
+
+let countSpan = document.getElementById("count");
+let incBtn = document.getElementById("inc");
+let decBtn = document.getElementById("dec");
+let resetBtn = document.getElementById("reset");
+
+decBtn.disabled = true;
+
+incBtn.addEventListener("click", function () {
+    count++;
+    countSpan.textContent = count;
+
+    if (count > 0) {
+        decBtn.disabled = false;
+    }
+});
+
+decBtn.addEventListener("click", function () {
+    if (count > 0) {
+        count--;
+    }
+
+    countSpan.textContent = count;
+
+    if (count === 0) {
+        decBtn.disabled = true;
+    }
+});
+
+resetBtn.addEventListener("click", function () {
+    count = 0;
+    countSpan.textContent = count;
+    decBtn.disabled = true;
+});
+// ===== end problem 1 =====
+
+// ===== problem 2: moderate =====
+// Star rating (10 pts) — passed in browser
+document.getElementById("stars").addEventListener("click", e => {
+
+    if (!e.target.classList.contains("star")) {
+        return;
+    }
+
+    let value = Number(e.target.dataset.value);
+
+    let stars = document.querySelectorAll(".star");
+
+    for (let star of stars) {
+        if (Number(star.dataset.value) <= value) {
+            star.classList.add("on");
+        } else {
+            star.classList.remove("on");
+        }
+    }
+
+    document.getElementById("rating").textContent = value + " / 5";
+
+});
+// ===== end problem 2 =====
+
+// ===== problem 3: complex =====
+// Tag input (10 pts) — passed in browser
+let input = document.getElementById("tag");
+let tags = document.getElementById("tags");
+let count = document.getElementById("count");
+
+input.addEventListener("keydown", function (e) {
+
+    if (e.key === "Enter" || e.key === ",") {
+
+        if (e.key === ",") {
+            e.preventDefault();
+        }
+
+        let text = input.value.trim().toLowerCase();
+
+        let exists = false;
+
+        let currentTags = document.querySelectorAll(".tag");
+
+        for (let tag of currentTags) {
+            if (tag.firstChild.textContent.trim() === text) {
+                exists = true;
+            }
+        }
+
+        if (text !== "" && !exists) {
+            let span = document.createElement("span");
+            span.className = "tag";
+
+            span.append(text + " ");
+
+            let button = document.createElement("button");
+            button.className = "x";
+            button.textContent = "×";
+
+            span.append(button);
+
+            tags.append(span);
+        }
+
+        input.value = "";
+
+        count.textContent = document.querySelectorAll(".tag").length;
+    }
+});
+
+tags.addEventListener("click", function (e) {
+
+    if (e.target.classList.contains("x")) {
+        e.target.parentElement.remove();
+        count.textContent = document.querySelectorAll(".tag").length;
+    }
+
+});
+// ===== end problem 3 =====
